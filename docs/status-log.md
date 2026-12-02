@@ -1,5 +1,9 @@
 # 작업 기록
 
+## 2026-12-02 · PixiJS 청크 글 공개
+- 한 일: draft로 두었던 `web-performance/pixi-manual-chunk-tradeoff.md`를 slime-village 커밋 f14440c(manualChunks·isEagerBackground, 이후 61커밋)와 대조하고 date 12/01로 공개(b028f2d). 로컬에서 그림·표 렌더 확인. 앞선 /projects 커밋 2개와 함께 push.
+- 다음: 12/01 글 색인 요청, 다음 글은 benefitkr AdSense 반려 대응 또는 passedu 부정형 발문 비율.
+
 ## 2026-11-30 · /projects 앱 소개 갱신과 앱 3개 추가
 - 한 일: 개인 앱 레포의 11/9 이후 커밋·STATUS를 보고 소개를 고쳤다(한칸 영어판, 다람쥐 퍼즐 일곱 언어·접근성, 궤도 청소대 프로덕션 승인, View Racer 차 24대·트랙 8개·힐링 도장, 그린 퍼팅 오늘의 홀·Android 포장). passedu·유물 랜덤 디펜스·꼬마법사 카드와 썸네일·스크린샷을 더해 커밋(580488e).
 - 결정: passedu는 workers.dev 주소라 링크 없이 '개발 중'으로 둔다. benefitkr는 정보 블로그라 포트폴리오에서 애드센스용으로 읽힐 수 있고 AdSense·색인 재평가 중이라 보류. 되감기 탑은 레포의 현재 이름 '꼬마법사'로 싣는다. tsconfig.json·PixiJS draft 글은 기존 기록대로 커밋하지 않았다.
