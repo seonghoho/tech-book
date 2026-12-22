@@ -98,7 +98,7 @@ camera.position.set(-0.00001, 2 * DIST, 0); // x축에 미세값 추가
 
 ### Three.js가 대신 정하는 방향
 
-2026년 12월에 three r179의 `Matrix4.lookAt` 코드를 다시 읽어 보니, 평행한 경우를 그냥 두지 않고 있었습니다.
+three r179의 `Matrix4.lookAt`은 평행한 경우를 따로 처리합니다.
 
 ```js
 // three/src/math/Matrix4.js 의 lookAt 일부

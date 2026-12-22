@@ -162,7 +162,7 @@ function applyAspectRatio(box: Box, anchor: Point, moving: Point, ratio: number)
 
 ### 최소 크기에 걸리면 비율이 깨지는 경우
 
-글을 다시 보며 위 두 함수를 그대로 실행해 보니 빠진 경우가 있었습니다.
+위 두 함수를 차례로 적용하면 빠지는 경우가 있습니다.
 비율을 맞춘 box에 `applyMinSize`를 적용하면 가로와 세로를 따로 늘립니다.
 비율이 2:1이고 최소 크기가 24일 때 10×5인 box는 24×24가 되어 비율이 1:1로 바뀝니다.
 

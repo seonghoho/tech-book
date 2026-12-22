@@ -169,7 +169,7 @@ const hitMaterial = new THREE.MeshBasicMaterial({
 });
 ```
 
-처음 올린 글에는 `visible = false`로 두면 Raycaster 대상에서 빠질 수 있다고 적었는데, three r179 코드를 확인해 보니 그렇지 않았습니다.
+처음 올린 글에는 `visible = false`로 두면 Raycaster 대상에서 빠질 수 있다고 적었는데 잘못된 설명이었습니다. three r179 기준으로 바로잡습니다.
 `Raycaster`는 객체의 `layers`만 검사하고 `visible`은 보지 않습니다.
 그래서 `visible = false`인 hit mesh도 그대로 잡힙니다.
 반대로 화면에서 숨긴 도형이 계속 선택된다면 이 동작 때문일 수 있으니, 숨길 때 registry에서도 빼야 합니다.
