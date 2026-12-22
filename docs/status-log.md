@@ -1,5 +1,21 @@
 # 작업 기록
 
+## 2026-12-23 · Search Console sitemap 재제출과 색인 요청
+- 한 일: sitemap.xml 재제출(성공, 52쪽). 색인 생성 요청 15건 접수: 홈, `cloud-coverage-fbm-distribution`, `korean-money-regex`, `return-path-dot-segments`, `snowflake-id-number-precision`, `today-before-9am-kst`, `svg-editor-interaction-debugging`, `svg-history-snapshot-undo-redo`, `svg-pointer-coordinate-transform`, `svg-resize-handle-constraint`, `three-js-gimbal-lock`, `three-js-line-basic-meterial`, `three-js-raycaster-hit-area`, `three-js-rendering-priority-debugging`, `http-cache-basics`.
+- 확인: 색인 보고서(12/18 기준, 서브도메인 포함)는 색인 88, 미색인 93. 직접 조치 없음. 요청한 글 중 5편(구름, 겨냥도, 리사이즈, undo/redo, 좌표 변환)은 색인에 없던 상태였다. AdSense는 "주의 필요 · 가치가 별로 없는 콘텐츠"(최종 업데이트 12/19), ads.txt 승인됨.
+- 결정: AdSense 재신청은 바뀐 글이 다시 크롤링된 뒤에 한다. 이번에는 신청하지 않았다.
+- 다음: 요청한 글의 최근 크롤링 날짜 확인, 이후 재신청.
+
+## 2026-12-22 · 근거 없는 1인칭 문장 교체
+- 한 일: 글 5편의 문장 6개와 구름 글 "다른 방법" 표를 확인된 사실만 남기게 고쳐 배포(88e3316). 운영 글 5편에서 반영을 확인했다.
+- 결정: 글을 보강할 때 직접 하지 않은 확인·실험을 1인칭 경험으로 쓰지 않는다. 확인한 버전과 사실만 적는다.
+- 다음: sitemap 재제출과 색인 요청, 재크롤링 확인 뒤 재신청.
+
+## 2026-12-22 · 1인칭 문장 대조와 서브도메인 소개 문구
+- 한 일: 겨냥도 글 7절의 "2026년 12월에 다시 만들어 보고" 문장을 확인된 사실만 남기게 고쳐 배포(928d6c8). 이번에 넣은 다른 문장도 원래 글·3D 커밋과 대조해 고칠 6개를 추렸다. 서브도메인 홈 5곳에 소개 문구를 넣어 배포했다: rewind-tower 3ede7ac, cherry-wish 2f23528(example.com 임시 상품 버튼도 제거), mind-garden c4e7b7e, space-cleanup-defense 06242bc, green-putt PR 83(dbfba7e). green-putt PR 82(완성도 1차)도 머지했다(963b9a8).
+- 결정: 서브도메인 dotori·hankan·relic-defence는 다른 정적 페이지에 소개가 있고 dogear는 로그인해야 쓰는 도구라 그대로 둔다.
+- 다음: 6문장 교체 여부 결정, sitemap 재제출과 색인 요청, 재크롤링 확인 뒤 재신청.
+
 ## 2026-12-22 · AdSense 재반려 대응: 글 데모와 색인 정리
 - 한 일: 운영 사이트 61쪽을 크롤링해 원인을 다시 봤다. 글 13편에 직접 조작하는 데모를 넣고(새 글 1편 포함) 틀린 설명을 고쳤다(리사이즈 비율과 최소 크기 순서, `visible = false`도 Raycaster에 잡힘, 겨냥도 앞뒤 분리). 메뉴를 글·프로젝트·소개로 바꾸고 홈에 "직접 해보는 글"을, 카테고리에 한글 이름과 소개문을 넣었다. 카테고리·태그의 `?page=2`가 1페이지로 나오던 문제도 고쳤다.
 - 결정: 색인 수는 반려 원인이 아니라고 본다(44개에서도 반려). 프로젝트 상세는 mathcanvas만, 카테고리는 글 3편 이상만 색인한다. Upscayl 글은 공식 문서를 옮긴 사용법이라 noindex로 빼고 주소는 유지한다.
