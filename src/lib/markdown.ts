@@ -9,6 +9,7 @@ import remarkGfm from "remark-gfm";
 import rehypePrism from "rehype-prism-plus";
 import { visit } from "unist-util-visit";
 import type { Node } from "unist";
+import { remarkPostDemos } from "@/lib/demos/markup";
 import { rehypeCodeBlockFrame, stripLeadingH1Html } from "@/lib/postContentHtml";
 
 const publicDirectory = path.join(process.cwd(), "public");
@@ -69,6 +70,7 @@ export async function renderMarkdownToHtml(markdown: string, options: RenderOpti
   const processed = await unified()
     .use(remarkParse)
     .use(remarkGfm)
+    .use(remarkPostDemos)
     .use(remarkRehype)
     .use(rehypePrism)
     .use(rehypeSlug)

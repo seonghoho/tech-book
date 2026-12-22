@@ -27,6 +27,7 @@
   --color-button-primary-hover: #115e59;
   --color-button-primary-text: #ffffff;
   --color-link: #0f766e;
+  --color-danger: #b91c1c;
   --color-code: #eff4f9;
   /* 코드 블록: 라이트 모드에서는 본문과 같은 밝은 면, 다크 모드에서만 어두운 면을 쓴다. */
   --code-block-bg: #f6f8fb;
@@ -67,6 +68,7 @@ html.dark {
   --color-button-primary-hover: #115e59;
   --color-button-primary-text: #ffffff;
   --color-link: #7edfd1;
+  --color-danger: #fca5a5;
   --color-code: #0f1727;
   --code-block-bg: #0f1727;
   --code-block-header-bg: #111c2d;
@@ -281,6 +283,33 @@ a {
   .input-shell:focus {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+
+  /* 글 안의 재현 데모 */
+  .demo-surface {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: var(--color-bg);
+  }
+
+  .demo-bad {
+    color: var(--color-danger);
+  }
+
+  .demo-bad-fill {
+    fill: var(--color-danger);
+  }
+
+  .demo-mark {
+    border-radius: 3px;
+    background-color: var(--color-accent-soft);
+    color: inherit;
+    padding: 1px 2px;
+  }
+
+  /* 관리자 미리보기에는 데모 컴포넌트가 없어 이름만 표시한다. */
+  .post-body [data-post-demo]:empty::before {
+    content: "데모: " attr(data-post-demo);
   }
 
   .post-body {

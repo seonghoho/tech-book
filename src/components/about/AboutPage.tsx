@@ -361,6 +361,34 @@ export default function AboutPage() {
               </aside> */}
               </div>
             </section>
+
+            <section id="blog" className="scroll-mt-[136px] space-y-8 lg:scroll-mt-28">
+              <SectionHeader
+                title="이 블로그"
+                description="일하거나 개인 서비스를 만들면서 겪은 문제를 적습니다."
+              />
+
+              <div className="about-card space-y-4 p-5 text-[15px] leading-8 text-[color:var(--color-text-secondary)] [word-break:keep-all] sm:p-6">
+                <p>
+                  증상과 원인, 고친 코드를 남기고 검토했다가 쓰지 않은 방법도 적습니다. 일부 글에는
+                  버그와 해결 방법을 바로 비교해 볼 수 있는 예제를 넣었습니다.
+                </p>
+                <p>
+                  글에 적힌 날짜는 공개한 날입니다. 나중에 내용을 고치거나 보강하면 수정일을 따로
+                  표시합니다.
+                </p>
+                <p>
+                  틀린 내용이나 궁금한 점은 글 아래 댓글이나{" "}
+                  <a href="mailto:chltjdgh3@naver.com" className="accent-link">
+                    메일
+                  </a>
+                  로 알려 주세요.{" "}
+                  <Link href="/posts" className="accent-link">
+                    전체 글 보기
+                  </Link>
+                </p>
+              </div>
+            </section>
           </div>
         </div>
       </div>

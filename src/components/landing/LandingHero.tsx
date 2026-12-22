@@ -20,7 +20,7 @@ export default function LandingHero({ posts }: Props) {
   return (
     <section className="pt-4 sm:pt-10 lg:pt-14">
       <p className="text-sm font-medium text-[color:var(--color-text-muted)]">
-        Seonghoho · Frontend Engineer
+        Seonghoho · 프론트엔드 기술 블로그
       </p>
       {/* 데스크톱은 두 절을 한 줄씩 끊어 색 경계와 줄 경계를 맞추고, 좁은 화면은 어절 단위로 자연스럽게 감싼다. */}
       <h1 className="mt-4 text-[clamp(30px,4.6vw,50px)] font-semibold leading-[1.2] tracking-[-0.045em] text-[color:var(--color-text-primary)] [word-break:keep-all]">
@@ -31,7 +31,9 @@ export default function LandingHero({ posts }: Props) {
       </h1>
       <p className="mt-5 max-w-[42em] text-base leading-8 text-[color:var(--color-text-secondary)] [text-wrap:pretty] [word-break:keep-all]">
         <span className="sm:block">SVG 에디터와 Three.js 교구부터 테스트, 웹 성능까지.</span>{" "}
-        <span className="sm:block">웹 서비스와 앱을 만들며 겪은 문제와 해결 과정을 정리합니다.</span>
+        <span className="sm:block">
+          웹 서비스와 앱을 만들며 겪은 문제와 해결 과정을 정리합니다.
+        </span>
       </p>
 
       <div className="mt-8 flex flex-col gap-6 border-t border-[color:var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">

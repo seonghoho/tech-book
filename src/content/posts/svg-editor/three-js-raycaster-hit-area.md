@@ -1,7 +1,7 @@
 ---
 title: "Three.js 오브젝트 선택 디버깅: Raycaster 대상, hit area, 선택 우선순위 정리"
 date: "2026-05-12"
-updated: "2026-10-13"
+updated: "2026-12-22"
 description: "Three.js 편집 UI에서 얇은 선이 클릭되지 않거나 엉뚱한 객체가 선택되는 문제를 pickable registry, userData, 투명 hit mesh, 선택 우선순위, 생명주기 관리로 좁혀 간 과정입니다."
 image: "/images/posts/svg-editor/three-js-raycaster-hit-area/cover-og.png"
 tags: ["Three.js", "Raycaster", "Interaction", "UX", "Debugging"]
@@ -169,7 +169,12 @@ const hitMaterial = new THREE.MeshBasicMaterial({
 });
 ```
 
-`visible = false`를 사용하면 Raycaster 대상에서도 제외될 수 있으므로, 투명 재질을 사용하는 편이 낫습니다.
+처음 올린 글에는 `visible = false`로 두면 Raycaster 대상에서 빠질 수 있다고 적었는데, three r179 코드를 확인해 보니 그렇지 않았습니다.
+`Raycaster`는 객체의 `layers`만 검사하고 `visible`은 보지 않습니다.
+그래서 `visible = false`인 hit mesh도 그대로 잡힙니다.
+반대로 화면에서 숨긴 도형이 계속 선택된다면 이 동작 때문일 수 있으니, 숨길 때 registry에서도 빼야 합니다.
+
+여기서 투명 재질을 쓴 이유는 6절의 디버그 표시 때문입니다. opacity만 올리면 hit area를 바로 볼 수 있습니다.
 
 이때 중요한 것은 hit mesh를 렌더링 객체의 자식으로 둘지, 별도 그룹에서 관리할지입니다.
 렌더링 객체와 함께 이동해야 하는 경우에는 같은 group에 넣었습니다.
@@ -217,7 +222,13 @@ const hitEdge = createCylinderBetweenPoints(start, end, 0.08, hitMaterial);
 ```
 
 이렇게 하면 화면에서는 얇은 선처럼 보이지만, 사용자는 여유 있는 선택 영역을 얻습니다.
-화면 표현과 조작 편의성을 따로 조절할 수 있는 셈입니다.
+
+```demo
+raycast-hit-area
+```
+
+반지름을 0.02로 두고 카메라 거리를 30까지 늘리면 모서리를 거의 잡을 수 없습니다.
+0.2 정도로 키우면 잡기는 쉬워지는데, 꼭짓점 근처에서는 여러 모서리의 영역이 겹칩니다. 이때 어느 것을 고를지는 다음 절의 우선순위로 정합니다.
 
 Three.js에서 "선 하나"라고 생각한 대상도 실제 구현에서는 그리는 객체, 선택용 객체, 디버깅용 표시로 나눠야 할 때가 많았습니다.
 
@@ -319,20 +330,5 @@ function setHitAreaDebugVisible(visible: boolean) {
 
 렌더링 객체는 사라졌는데 hit mesh만 남아 있으면 화면에는 없는 객체가 선택되는 문제가 생깁니다.
 그래서 앞에서처럼 객체 제거 시 group에서 제거하는 것과 registry에서 제거하는 것을 같은 흐름으로 묶었습니다.
-
-## 정리
-
-scene 전체를 클릭 대상으로 삼으면 처음에는 편하지만, 편집 기능이 늘어날수록 문제를 추적하기 어려워집니다.
-보이는 객체와 선택용 객체는 따로 두었습니다.
-
-선택이 실패할 때 확인한 순서는 다음과 같습니다.
-
-- scene 전체가 아니라 pickable registry를 Raycaster 대상으로 사용한다.
-- `userData`에 role, targetId, targetType, pickPriority를 명시한다.
-- 렌더링용 mesh와 hit mesh를 분리하고, hit mesh는 투명 재질로 두되 Raycaster 대상에는 포함한다.
-- 얇은 선은 넓은 cylinder hit area를 별도로 만든다.
-- 거리순만 믿지 말고 선택 우선순위로 정렬한다.
-- 렌더링 객체와 hit mesh의 생명주기를 함께 관리한다.
-- debug mode에서 hit area를 볼 수 있게 한다.
 
 [MathCanvas 프로젝트](/projects/mathcanvas)의 3D 교구는 사용자가 직접 선택하고 편집하는 도구였습니다.

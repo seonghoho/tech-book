@@ -1,6 +1,7 @@
 ---
 title: "HTTP 캐시 정리: 휴리스틱 캐시, no-cache와 no-store, ETag까지"
 date: "2026-11-02"
+updated: "2026-12-22"
 description: "Cache-Control이 없으면 브라우저는 캐시를 안 하는 게 아니라 스스로 유효 기간을 정합니다. 휴리스틱 캐시, no-cache와 no-store의 차이, max-age와 immutable, ETag와 304 재검증, Vary, 그리고 캐시 정책을 바꿀 때 빠지기 쉬운 함정을 실제 응답 헤더와 함께 정리했습니다."
 tags: ["HTTP Cache", "Cache-Control", "ETag", "Browser", "Performance"]
 ---
@@ -195,7 +196,13 @@ Nitro 의 `compressPublicAssets` 는 압축본을 내려줄 때 `Vary: Accept-En
 
 이번에는 스크립트 주소에 `?v=2` 를 한 번 붙여 해결했다. 이후 변경은 `no-cache` 재검증이 처리하므로 번호를 계속 올릴 필요는 없다.
 
-**교훈:** 캐시 정책은 처음부터 명시해 두는 게 가장 싸다. 나중에 바꿀 때는 "앞으로 받을 것"과 "이미 받은 것"을 따로 계획한다.
+---
+
+아래에서 정책과 날짜를 바꾸면 다시 방문할 때 어떤 요청이 가는지 볼 수 있다. "헤더 없음"에 파일 나이 92일, 지난 기간 3일이 위에서 설명한 상황이다.
+
+```demo
+http-cache
+```
 
 ---
 

@@ -93,6 +93,7 @@ export const aboutSectionLinks = [
   { id: "strengths", label: "강점" },
   { id: "stack", label: "기술 스택" },
   { id: "collaboration", label: "협업" },
+  { id: "blog", label: "이 블로그" },
 ] as const;
 
 export const aboutProfile = {

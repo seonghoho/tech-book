@@ -4,18 +4,14 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getAllPosts } from "@/lib/getAllPosts";
 import { filterIndexablePosts } from "@/lib/contentVisibility";
 import { notFound } from "next/navigation";
-import ArchivePager from "@/components/posts/ArchivePager";
 import PostListItem from "@/components/posts/PostListItem";
 
-const POSTS_PER_PAGE = 10;
-
-// ISR: 태그별 목록은 정적 생성 + 주기적 재검증.
+// ISR: 태그별 목록은 정적 생성 + 주기적 재검증. 카테고리와 같은 이유로 페이지를 나누지 않는다.
 export const dynamic = "force-static";
 export const revalidate = 300;
 
 interface PageProps {
   params: Promise<{ tag: string }>;
-  searchParams?: Promise<{ page?: string }>;
 }
 
 export function generateStaticParams() {
@@ -30,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const tagName = decodeURIComponent(tag);
   return buildPageMetadata({
     title: `#${tagName} 태그`,
-    description: `#${tagName} 관련 기술 포스트 모음입니다.`,
+    description: `#${tagName} 태그가 붙은 글 모음입니다.`,
     path: `/tags/${encodeURIComponent(tagName)}`,
     robots: {
       index: false,
@@ -39,9 +35,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-export default async function TagPage({ params, searchParams }: PageProps) {
+export default async function TagPage({ params }: PageProps) {
   const { tag } = await params;
-  const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const tagName = decodeURIComponent(tag);
   const posts = filterIndexablePosts(getAllPosts("posts"))
     .filter((post) => post.tags?.includes(tagName))
@@ -50,18 +45,10 @@ export default async function TagPage({ params, searchParams }: PageProps) {
   // 글이 없는 태그는 빈 목록(200) 대신 404로 응답한다.
   if (posts.length === 0) notFound();
 
-  const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
-  const currentPage = Math.max(1, Number(resolvedSearchParams?.page ?? "1"));
-  const safePage = Math.min(currentPage, totalPages);
-  const start = (safePage - 1) * POSTS_PER_PAGE;
-  const pagePosts = posts.slice(start, start + POSTS_PER_PAGE);
-
-  const buildHref = (page: number) =>
-    `/tags/${encodeURIComponent(tagName)}${page > 1 ? `?page=${page}` : ""}`;
   const breadcrumbJsonLd = buildBreadcrumbJsonLd({
     items: [
       { name: "홈", item: "/" },
-      { name: "Posts", item: "/posts" },
+      { name: "글", item: "/posts" },
       { name: `#${tagName}`, item: `/tags/${encodeURIComponent(tagName)}` },
     ],
   });
@@ -88,12 +75,10 @@ export default async function TagPage({ params, searchParams }: PageProps) {
         </div>
 
         <ol className="mt-5 border-t border-[color:var(--color-border)]">
-          {pagePosts.map((post) => (
+          {posts.map((post) => (
             <PostListItem key={post.slug} post={post} />
           ))}
         </ol>
-
-        <ArchivePager currentPage={safePage} totalPages={totalPages} getHref={buildHref} />
       </div>
     </div>
   );

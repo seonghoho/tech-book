@@ -11,7 +11,12 @@ import {
   siteDefaults,
   toKstIsoDate,
 } from "@/lib/seo";
-import { filterIndexablePosts, getPostRobots, isIndexablePostSlug } from "@/lib/contentVisibility";
+import {
+  filterIndexablePosts,
+  getLinkableTags,
+  getPostRobots,
+  isIndexablePostSlug,
+} from "@/lib/contentVisibility";
 import nextDynamic from "next/dynamic";
 import { categoryMap } from "@/lib/categoryMap";
 import { notFound } from "next/navigation";
@@ -87,7 +92,8 @@ export default async function PostPage({ params }: PageProps) {
   if (!slugString) throw new Error("Slug is missing.");
 
   const postsByCategory = getPostsByCategory("posts");
-  const allPosts = Object.values(postsByCategory).flat();
+  // 색인하지 않는 글은 관련 글과 이전·다음 글에도 나오지 않게 한다.
+  const allPosts = filterIndexablePosts(Object.values(postsByCategory).flat());
 
   const post = await getPostOrNotFound(slugString);
   const summary = post.description ?? createExcerpt(post.rawMarkdown);
@@ -113,25 +119,23 @@ export default async function PostPage({ params }: PageProps) {
     (candidate, index, candidates) =>
       candidates.findIndex((entry) => entry.slug === candidate.slug) === index,
   );
-  const projectLink =
+  const projectLinks =
     category === "svg-editor"
-      ? {
-          title: "MathCanvas 프로젝트 살펴보기",
-          url: "/projects/mathcanvas",
-          categoryLabel: "프로젝트",
-        }
-      : {
-          title: "프로젝트 아카이브 살펴보기",
-          url: "/projects",
-          categoryLabel: "프로젝트",
-        };
+      ? [
+          {
+            title: "MathCanvas 프로젝트 살펴보기",
+            url: "/projects/mathcanvas",
+            categoryLabel: "프로젝트",
+          },
+        ]
+      : [];
   const relatedLinks = [
-    ...relatedCandidates.slice(0, 3).map((p) => ({
+    ...relatedCandidates.slice(0, 4 - projectLinks.length).map((p) => ({
       title: p.title,
       url: `/posts/${p.slug}`,
       categoryLabel: categoryMap[p.category ?? ""] ?? p.category ?? "",
     })),
-    projectLink,
+    ...projectLinks,
   ];
 
   const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
@@ -151,7 +155,7 @@ export default async function PostPage({ params }: PageProps) {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd({
     items: [
       { name: "홈", item: "/" },
-      { name: "Posts", item: "/posts" },
+      { name: "글", item: "/posts" },
       { name: categoryMap[category] ?? category, item: `/categories/${category}` },
       { name: post.title, item: `/posts/${slugString}` },
     ],
@@ -174,6 +178,7 @@ export default async function PostPage({ params }: PageProps) {
           readingTime={post.readingTime}
           description={summary}
           tags={post.tags}
+          linkableTags={getLinkableTags(allPosts)}
           category={category}
           contentHtml={post.contentHtml}
           prevPost={prevPost ? { title: prevPost.title, url: `/posts/${prevPost.slug}` } : null}

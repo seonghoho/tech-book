@@ -1,7 +1,7 @@
 ---
 title: "SVG 도형 리사이즈 핸들 제약 조건 정리"
 date: "2026-05-12"
-updated: "2026-05-27"
+updated: "2026-12-22"
 description: "SVG 도형 리사이즈 중 음수 크기, 중심점 이동, 최소 크기 제한을 일관된 계산 규칙으로 정리합니다."
 image: "/images/posts/svg-editor/svg-resize-handle-constraint/cover-og.png"
 tags: ["SVG", "PointerEvent", "Resize", "UX"]
@@ -158,8 +158,41 @@ function applyAspectRatio(box: Box, anchor: Point, moving: Point, ratio: number)
 }
 ```
 
-비율 고정과 최소 크기 제한은 적용 순서도 중요합니다.
-일반적으로는 포인터 위치로 box를 만들고, 비율을 맞춘 뒤, 마지막에 최소 크기 제한을 적용했습니다.
+처음에는 포인터 위치로 box를 만들고, 비율을 맞춘 뒤, 마지막에 최소 크기 제한을 적용했습니다.
+
+### 최소 크기에 걸리면 비율이 깨지는 경우
+
+글을 다시 보며 위 두 함수를 그대로 실행해 보니 빠진 경우가 있었습니다.
+비율을 맞춘 box에 `applyMinSize`를 적용하면 가로와 세로를 따로 늘립니다.
+비율이 2:1이고 최소 크기가 24일 때 10×5인 box는 24×24가 되어 비율이 1:1로 바뀝니다.
+
+비율을 고정한 상태에서는 모자란 쪽을 기준으로 두 변을 같은 배율로 키워야 합니다.
+
+```ts
+function applyMinSizeKeepingRatio(anchor: Point, moving: Point, ratio: number): Box {
+  const raw = createBoxFromPoints(anchor, moving);
+  const height = Math.max(raw.height, raw.width / ratio, MIN_SIZE, MIN_SIZE / ratio);
+  const width = height * ratio;
+
+  const directionX = moving.x >= anchor.x ? 1 : -1;
+  const directionY = moving.y >= anchor.y ? 1 : -1;
+
+  return createBoxFromPoints(anchor, {
+    x: anchor.x + width * directionX,
+    y: anchor.y + height * directionY,
+  });
+}
+```
+
+높이 후보 네 개 중 가장 큰 값을 고르면 비율과 최소 크기를 함께 만족합니다.
+높이가 0일 때 비율을 나눗셈으로 구하지 않는다는 점도 앞의 `applyAspectRatio`와 다릅니다.
+
+```demo
+resize-handle
+```
+
+"크기만 제한"에서 핸들을 고정점 너머로 넘기면 고정점이 밀려납니다.
+"고정점 기준"에 비율 고정을 켜고 핸들을 고정점 가까이 가져가면 비율이 깨지고, "같은 배율"에서는 유지됩니다.
 
 ## 도형별 반영
 
@@ -209,8 +242,8 @@ width와 height만 보정하면 실제 포인터 위치와 도형 위치가 어�
 1. 현재 도형을 box로 변환한다.
 2. 잡고 있는 핸들 기준으로 anchor를 구한다.
 3. 포인터 좌표를 moving point로 사용해 임시 box를 만든다.
-4. shift 키가 눌려 있으면 비율 고정을 적용한다.
-5. 최소 크기 제한을 적용한다.
+4. shift 키가 눌려 있으면 비율과 최소 크기를 같은 배율로 함께 맞춘다.
+5. 눌려 있지 않으면 최소 크기 제한만 적용한다.
 6. 최종 box를 도형별 데이터로 되돌린다.
 
 제약 조건은 모두 box 단계에서 처리합니다.
@@ -238,16 +271,3 @@ width와 height만 보정하면 실제 포인터 위치와 도형 위치가 어�
 그래서 리사이즈 결과를 저장 가능한 순수 데이터로 남기는 기준은 [SVG 에디터 undo/redo 스냅샷 설계](/posts/svg-editor/svg-history-snapshot-undo-redo)와 함께 확인했습니다.
 
 이 작업은 [MathCanvas 프로젝트](/projects/mathcanvas)의 SVG 교구 편집 기능을 만들면서 했습니다.
-
-## 정리
-
-이번 구현 기준은 다음과 같습니다.
-
-- 모든 도형의 리사이즈 계산을 box 기준으로 통일한다.
-- 핸들별로 고정점(anchor)을 구하고 포인터를 moving point로 사용한다.
-- box는 `Math.min`, `Math.abs`로 만들어 음수 크기를 막는다.
-- 최소 크기는 anchor 기준으로 다시 계산한다.
-- 비율 고정은 box 단계에서 처리하고, 도형별 데이터는 마지막에 반영한다.
-
-이 구조를 적용하면 리사이즈 핸들이 늘어나도 핵심 계산은 크게 변하지 않습니다.
-도형별 코드는 box로 바꾸는 함수와 되돌리는 함수만 있으면 됩니다.

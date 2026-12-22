@@ -1,7 +1,7 @@
 ---
 title: "SVG 좌표 변환에서 포인터 위치가 어긋나는 문제"
 date: "2026-05-12"
-updated: "2026-05-27"
+updated: "2026-12-22"
 description: "브라우저 좌표와 SVG 내부 좌표가 달라 드래그 위치가 어긋나는 문제를 getScreenCTM 기반으로 해결합니다."
 image: "/images/posts/svg-editor/svg-pointer-coordinate-transform/cover-og.png"
 tags: ["SVG", "PointerEvent", "Coordinate", "Troubleshooting"]
@@ -60,6 +60,16 @@ SVG는 화면에 렌더링될 때 내부 좌표를 브라우저 화면 좌표로
 이 변환을 직접 계산할 수도 있지만, 스크롤, CSS transform, viewBox 비율까지 고려하면 실수할 가능성이 큽니다.
 SVG DOM은 이미 이 계산을 위한 API를 제공합니다.
 
+세 가지 계산 방식을 같은 판에 붙여 두었습니다. 포인터를 가운데와 가장자리에 번갈아 두면 차이가 잘 보입니다.
+
+```demo
+svg-coordinates
+```
+
+rect만 빼면 배율이 빠져서 오른쪽 아래로 갈수록 오차가 커집니다.
+viewBox 비율을 곱하면 `preserveAspectRatio`가 만든 여백만큼 어긋납니다.
+이 SVG는 화면 비율이 2:1이 아니라서 한 축에 여백이 생기고, 그 방향으로만 틀립니다.
+
 ## 해결 방향
 
 `SVGSVGElement.createSVGPoint()`와 `getScreenCTM().inverse()`를 사용해 viewport 좌표를 SVG 내부 좌표로 변환했습니다.
@@ -80,6 +90,8 @@ function getSvgPoint(svg: SVGSVGElement, event: PointerEvent) {
   return point.matrixTransform(ctm.inverse());
 }
 ```
+
+`createSVGPoint()`는 지금도 동작하지만 표준에서는 사용을 권하지 않는 메서드가 됐습니다. 새로 쓴다면 `new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())`로 같은 결과를 얻습니다. 위 데모는 이 방식으로 만들었습니다.
 
 사용하는 쪽에서는 null 케이스를 명시적으로 처리합니다.
 
@@ -203,14 +215,3 @@ function handlePointerUp(event: PointerEvent) {
 그래서 저는 입력 단계에서 바로 SVG 좌표로 변환하고, 이후 상태 관리에서는 SVG 좌표만 다루는 흐름을 선호합니다.
 
 이 기준은 [SVG 에디터 undo/redo 스냅샷 설계](/posts/svg-editor/svg-history-snapshot-undo-redo)와도 연결됩니다.
-
-## 정리
-
-이번 문제를 해결하면서 정리한 기준은 다음과 같습니다.
-
-- 이벤트 좌표는 바로 모델에 저장하지 않는다.
-- `getScreenCTM().inverse()`로 SVG 내부 좌표로 변환한다.
-- 드래그 시작 시점의 offset을 저장해 도형 튐을 막는다.
-- 드래그 중에는 pointer capture로 이벤트 흐름을 유지한다.
-
-이 구조는 이후 [useLine 로직 통합하기](/posts/svg-editor/use-line)에서처럼 선, 사각형, 원의 생성 로직을 하나로 묶을 때도 기반이 됩니다.

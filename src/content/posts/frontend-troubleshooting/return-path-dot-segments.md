@@ -1,6 +1,7 @@
 ---
 title: "로그인 복귀 경로 검사를 비켜 가던 .. 마디: 풀어 둔 값으로 검사하기"
 date: "2026-10-29"
+updated: "2026-12-22"
 description: "로그인 뒤 돌아갈 경로(?next=)에서 /login과 /api로 가는 값을 막고 있었는데, /x/../login이나 /x/%2e%2e/api처럼 마디를 섞으면 검사를 그대로 통과했습니다. 브라우저가 이동 전에 . 과 .. 마디를 푼다는 점을 놓친 것이 원인이었습니다. URL 생성자로 미리 풀어 둔 값으로 검사하고, 이동은 원래 값으로 하도록 고친 과정을 적었습니다."
 tags: ["Next.js", "Security", "Open Redirect", "URL", "Authentication"]
 ---
@@ -129,6 +130,12 @@ export function safeReturnPath(next: string | string[] | undefined): string {
     return '/';
   return value;
 }
+```
+
+수정 전후 함수를 같은 값에 돌려 볼 수 있습니다.
+
+```demo
+return-path
 ```
 
 정한 규칙은 세 가지입니다.

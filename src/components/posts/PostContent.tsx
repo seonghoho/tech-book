@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import PostDemo from "@/components/demos/PostDemo";
+import { splitPostHtml } from "@/lib/demos/markup";
 import AuthorBox from "./AuthorBox";
 import GiscusComments from "./GiscusComments";
 import { PostNavCard } from "./PostNavCard";
@@ -38,6 +40,8 @@ type Props = {
   readingTime?: number;
   description?: string;
   tags?: string[];
+  // 목록 페이지로 연결할 태그. 나머지는 글자로만 보여 준다.
+  linkableTags?: string[];
   category?: string;
   contentHtml: string;
   prevPost?: PostNav | null;
@@ -54,6 +58,7 @@ export default function PostContent({
   readingTime,
   description,
   tags,
+  linkableTags,
   category,
   contentHtml,
   prevPost,
@@ -120,12 +125,16 @@ export default function PostContent({
             <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-[color:var(--color-text-muted)]">
               {tags.map((tag) => (
                 <li key={tag}>
-                  <Link
-                    href={`/tags/${encodeURIComponent(tag)}`}
-                    className="transition-colors hover:text-[color:var(--color-accent)]"
-                  >
-                    #{tag}
-                  </Link>
+                  {linkableTags?.includes(tag) ? (
+                    <Link
+                      href={`/tags/${encodeURIComponent(tag)}`}
+                      className="transition-colors hover:text-[color:var(--color-accent)]"
+                    >
+                      #{tag}
+                    </Link>
+                  ) : (
+                    <span>#{tag}</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -183,7 +192,7 @@ export default function PostContent({
                 <li key={h.id}>
                   <a
                     href={`#${h.id}`}
-                    className="text-[color:var(--color-text-secondary)] [word-break:keep-all] transition-colors hover:text-[color:var(--color-accent)]"
+                    className="text-[color:var(--color-text-secondary)] transition-colors [word-break:keep-all] hover:text-[color:var(--color-accent)]"
                   >
                     {h.text}
                   </a>
@@ -193,10 +202,15 @@ export default function PostContent({
           </details>
         ) : null}
 
-        <div
-          className={`${POST_BODY_CLASS_NAME} mt-8 sm:mt-10`}
-          dangerouslySetInnerHTML={{ __html: contentHtml }}
-        />
+        <div className={`${POST_BODY_CLASS_NAME} mt-8 sm:mt-10`}>
+          {splitPostHtml(contentHtml).map((segment, index) =>
+            segment.kind === "demo" ? (
+              <PostDemo key={segment.id} id={segment.id} />
+            ) : (
+              <div key={index} dangerouslySetInnerHTML={{ __html: segment.html }} />
+            ),
+          )}
+        </div>
 
         <AuthorBox />
 

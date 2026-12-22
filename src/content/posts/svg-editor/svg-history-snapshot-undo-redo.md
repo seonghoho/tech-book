@@ -1,7 +1,7 @@
 ---
 title: "SVG 에디터 undo/redo 스냅샷 설계"
 date: "2026-05-12"
-updated: "2026-10-20"
+updated: "2026-12-22"
 description: "SVG 편집기 undo/redo에서 객체 배열 대신 직렬화 가능한 문서 스냅샷만 저장하도록 바꾼 과정입니다."
 image: "/images/posts/svg-editor/svg-history-snapshot-undo-redo/cover-og.png"
 tags: ["SVG", "State", "History", "Architecture"]
@@ -112,6 +112,15 @@ function commitHistory(reason: HistoryReason) {
   redoStack.length = 0;
 }
 ```
+
+저장 시점에 따라 undo가 어떻게 달라지는지 아래에서 비교할 수 있습니다.
+
+```demo
+undo-history
+```
+
+"움직일 때마다 저장"은 드래그 한 번에 스택이 수십 개씩 쌓입니다.
+"객체 참조를 저장"은 스택 개수는 맞지만 undo를 눌러도 네모가 움직이지 않습니다. 과거 기록과 지금 도형이 같은 객체라서 함께 바뀌었기 때문입니다.
 
 새 작업이 커밋되면 redo stack은 비워야 합니다.
 과거로 이동한 뒤 새로운 편집을 시작하면 기존 redo 경로는 더 이상 현재 문서의 미래가 아니기 때문입니다.
@@ -247,14 +256,3 @@ cameraState에는 position, quaternion, zoom, left, right, top, bottom, near, fa
 
 복원할 때는 저장한 값을 camera에 다시 넣고 `updateProjectionMatrix()`를 호출합니다.
 이렇게 바꾼 뒤에는 컴포넌트가 다시 만들어져도 저장한 값으로 카메라 시점을 복원할 수 있었습니다.
-
-## 정리
-
-이번 구현에서 얻은 기준은 다음과 같습니다.
-
-- 히스토리에는 문서 상태만 저장한다.
-- DOM 참조, 선택 상태, 드래그 상태는 저장하지 않는다.
-- 클래스 인스턴스 대신 직렬화 가능한 스냅샷을 저장한다. 3D 카메라도 객체 대신 값만 저장한다.
-- 드래그 중이 아니라 작업 완료 시점에 커밋한다.
-- 새 작업이 들어오면 redo stack을 비운다.
-- 복원 후 UI 임시 상태는 현재 문서 기준으로 초기화한다.

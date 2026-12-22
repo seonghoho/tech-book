@@ -2,12 +2,19 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { isAdsenseEligiblePath } from "../src/lib/adsense.ts";
-import { filterIndexablePosts, isIndexablePostSlug } from "../src/lib/contentVisibility.ts";
+import {
+  filterIndexablePosts,
+  getIndexableCategories,
+  getLinkableTags,
+  isIndexablePostSlug,
+  isIndexableProjectSlug,
+} from "../src/lib/contentVisibility.ts";
 
 describe("content visibility policy", () => {
   it("excludes summary-style Deep Dive posts from indexable publisher content", () => {
     assert.equal(isIndexablePostSlug("mordern-js-deep-dive/04"), false);
     assert.equal(isAdsenseEligiblePath("/posts/mordern-js-deep-dive/04"), false);
+    assert.equal(isAdsenseEligiblePath("/posts/work-editor/upscayl"), false);
   });
 
   it("keeps original implementation notes eligible as publisher content", () => {
@@ -35,5 +42,25 @@ describe("content visibility policy", () => {
     ];
 
     assert.deepEqual(filterIndexablePosts(posts), [posts[1]]);
+  });
+
+  it("indexes categories and links tags only when enough posts share them", () => {
+    const posts = [
+      { slug: "svg-editor/a", tags: ["SVG", "SVG", "Line"] },
+      { slug: "svg-editor/b", tags: ["SVG"] },
+      { slug: "svg-editor/c", tags: ["SVG"] },
+      { slug: "app-link/a", tags: ["iOS", "Line"] },
+      { slug: "mordern-js-deep-dive/1", tags: ["Line"] },
+      { slug: "mordern-js-deep-dive/2", tags: [] },
+      { slug: "mordern-js-deep-dive/3" },
+    ];
+
+    assert.deepEqual(getIndexableCategories(posts), ["svg-editor"]);
+    assert.deepEqual(getLinkableTags(posts), ["SVG"]);
+  });
+
+  it("indexes only project details backed by enough writing", () => {
+    assert.equal(isIndexableProjectSlug("mathcanvas"), true);
+    assert.equal(isIndexableProjectSlug("green-putt"), false);
   });
 });

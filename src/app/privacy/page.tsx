@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Privacy Policy",
+  title: "개인정보처리방침",
   description:
     "Seonghoho 사이트의 개인정보 처리와 Google AdSense, Google Analytics 사용에 대한 안내입니다.",
   path: "/privacy",
@@ -20,15 +20,14 @@ export default function PrivacyPage() {
     <div className="page-shell">
       <section className="mx-auto max-w-3xl space-y-10">
         <div className="space-y-4">
-          <p className="eyebrow-label">Privacy</p>
           <h1 className="text-4xl font-semibold tracking-[-0.04em] text-[color:var(--color-text-primary)] sm:text-5xl">
-            Privacy Policy
+            개인정보처리방침
           </h1>
           <p className="body-copy">
             Seonghoho는 사이트 운영, 방문 통계 확인, 광고 제공을 위해 필요한 범위에서 쿠키와
             익명화된 이용 정보를 사용할 수 있습니다.
           </p>
-          <p className="text-sm text-[color:var(--color-text-muted)]">Last updated: 2026-07-02</p>
+          <p className="text-sm text-[color:var(--color-text-muted)]">마지막 수정: 2026-07-02</p>
         </div>
 
         <div className="space-y-8">

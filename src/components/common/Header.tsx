@@ -12,10 +12,9 @@ export type HeaderNavLink = {
 };
 
 export const headerNavLinks = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Projects", href: "/projects" },
-  { label: "Writing", href: "/posts" },
+  { label: "글", href: "/posts" },
+  { label: "프로젝트", href: "/projects" },
+  { label: "소개", href: "/about" },
 ] satisfies HeaderNavLink[];
 
 const headerSecondaryLink = {
@@ -46,7 +45,7 @@ export default function Header({ actions }: HeaderProps) {
                   Seonghoho
                 </span>
                 <span className="hidden text-xs text-[color:var(--color-text-muted)] sm:block">
-                  Frontend Engineer
+                  프론트엔드 기술 블로그
                 </span>
               </div>
             </HeaderNavLinkItem>

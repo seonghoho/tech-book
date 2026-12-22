@@ -98,7 +98,7 @@ public/images/posts/svg-editor/three-js-gimbal-lock/body-02.webp
 ### Project Detail
 
 - 역할: 개별 작업의 맥락과 기여를 설명하는 랜딩 페이지
-- 인덱싱: 허용
+- 인덱싱: `mathcanvas`만 허용. 나머지는 `noindex, follow`이고 sitemap에서도 뺀다. 본문이 600~1,600자로 짧기 때문이다. 내용을 보강하면 `src/lib/contentVisibility.ts`의 `INDEXABLE_PROJECT_SLUGS`에 추가한다
 - 목표: 프로젝트명, 기술 조합, 구현 사례 검색 대응
 
 ### Posts Archive
@@ -140,8 +140,20 @@ public/images/posts/svg-editor/three-js-gimbal-lock/body-02.webp
 ### Categories / Tags
 
 - 역할: 내부 탐색 보조
-- 인덱싱: `noindex, follow`
-- 원칙: 글 상세와 posts archive로 링크 흐름은 유지하되, 얇은 목록 페이지가 검색/광고 평가의 중심이 되지 않게 한다
+- 카테고리: 글이 3편 이상이면 색인하고 sitemap에 넣는다. 3편 미만은 `noindex, follow`. 이름과 소개문은 `src/lib/categoryMap.ts`에 둔다
+- 태그: 항상 `noindex, follow`. 글이 3편 이상인 태그만 글에서 링크하고 나머지는 글자로 보여 준다
+- 기준값은 `src/lib/contentVisibility.ts`의 `MIN_LISTING_POSTS`다
+- 원칙: 얇은 목록 페이지가 검색/광고 평가의 중심이 되지 않게 한다
+- 정적 페이지라 `?page=`를 읽지 못한다. 목록을 나누지 않고 전부 보여 준다
+
+## 직접 해보기 데모
+
+글에서 다룬 버그와 해결 방법을 독자가 비교해 볼 수 있게 본문에 넣는 예제다.
+
+- 본문에 ```` ```demo ```` 블록을 쓰고 안에 데모 이름을 한 줄로 적는다
+- 이름은 `src/lib/demos/ids.ts`에 등록하고 `src/components/demos/PostDemo.tsx`에서 컴포넌트와 연결한다. 등록하지 않은 이름을 쓰면 빌드가 실패한다
+- 계산은 `src/lib/demos/`에 순수 함수로 두고, 글의 표와 수치를 `scripts/demos.test.ts`에서 확인한다
+- 홈의 "직접 해보는 글"은 `src/lib/demos/featured.ts`에서 고른다
 
 ## AdSense Review Policy
 
@@ -173,7 +185,7 @@ AdSense 심사와 광고 품질 신호를 고려해, Google 광고 스크립트�
 - 작업 시점이 공개일과 크게 다르면 본문 제목 아래에 `> YYYY년 M월에 진행한 작업을 YYYY년 M월에 정리한 기록입니다.` 를 둔다.
 - 게시 후에는 `date` 를 바꾸지 않고, 내용 보강 시 `updated` 만 갱신한다.
 
-`/games`, `/ux-lab`, `/categories/*`, `/tags/*`, 원본 경험이 약한 요약형 글은 sitemap에서도 제외한다. 해당 페이지들은 내부 탐색과 실험 보존 목적은 유지하지만, 사이트의 대표 검색 자산이나 광고 인벤토리로 제출하지 않는다.
+`/games`, `/ux-lab`, `/tags/*`, 글 3편 미만 카테고리, `mathcanvas`를 뺀 프로젝트 상세, 원본 경험이 약한 요약형 글(`mordern-js-deep-dive`, `work-editor`)은 sitemap에서도 제외한다. 해당 페이지들은 내부 탐색과 실험 보존 목적은 유지하지만, 사이트의 대표 검색 자산이나 광고 인벤토리로 제출하지 않는다.
 
 ## Publishing Checklist
 

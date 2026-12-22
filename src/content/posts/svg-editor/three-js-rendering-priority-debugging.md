@@ -1,7 +1,7 @@
 ---
 title: "Three.js 3D 수학교구의 가림 문제를 depthTest, depthWrite, renderOrder로 정리한 기준"
 date: "2026-07-01"
-updated: "2026-10-13"
+updated: "2026-12-22"
 description: "Three.js 3D 수학교구에서 면, edge, 내부 점선, 축, 라벨, handle이 서로 가려지는 문제를 객체 역할별 depth 설정과 renderOrder로 정리한 기록입니다."
 image: "/images/projects/mathcanvas/cover-og.png"
 tags: ["Three.js", "WebGL", "Rendering", "Debugging", "Troubleshooting"]
@@ -109,7 +109,7 @@ type RenderRole = "solid" | "edge" | "hidden-edge" | "axis" | "label" | "handle"
 | --- | --- | --- |
 | solid | 도형의 실제 면 | depthTest와 depthWrite 사용 |
 | edge | 외곽선 | depthTest 사용, renderOrder 높임 |
-| hidden-edge | 내부 점선 | depthTest 사용, 낮은 opacity |
+| hidden-edge | 내부 점선 | 면 뒤에서만 그림(GreaterDepth), 낮은 opacity |
 | axis | 방향 정보 | 필요 시 depthTest 완화 |
 | label | 숫자/텍스트 정보 | 항상 읽히도록 우선순위 높임 |
 | handle | 편집 조작점 | 가장 높은 우선순위 |
@@ -202,17 +202,19 @@ const hiddenEdgeMaterial = new THREE.LineDashedMaterial({
   transparent: true,
   opacity: 0.45,
   depthTest: true,
+  depthFunc: THREE.GreaterDepth,
   depthWrite: false,
   dashSize: 0.08,
   gapSize: 0.05,
 });
 ```
 
-내부 점선은 depth를 완전히 무시하지 않았습니다.
-어느 정도 공간감을 따라야 하기 때문입니다.
-대신 opacity와 renderOrder로 외곽선보다 낮은 시각 강도를 유지했습니다.
+처음 올린 글에는 `depthFunc`가 빠져 있었습니다.
+앞에서 면이 `depthWrite: true`로 깊이를 기록하므로, 기본값(`LessEqualDepth`)이면 면 뒤의 점선은 깊이 검사에서 떨어져 그려지지 않습니다.
+`GreaterDepth`를 주면 면보다 뒤에 있는 부분만 그려집니다.
+opacity는 외곽선보다 낮게 두었습니다.
 
-관련 구현은 [Three.js 겨냥도 구현하기](/posts/svg-editor/three-js-line-basic-meterial)에서 다룬 내용과 이어집니다.
+세 가지 설정을 직접 바꿔 볼 수 있는 데모는 [Three.js 겨냥도 구현하기](/posts/svg-editor/three-js-line-basic-meterial)에 있습니다.
 
 ## handle은 편집 UI로 본다
 
@@ -254,19 +256,3 @@ function debugRenderObject(object: THREE.Object3D) {
 
 이 로그를 통해 “renderOrder가 낮아서 안 보이는지”, “depthTest 때문에 가려지는지”, “depthWrite가 다른 객체에 영향을 주는지”를 분리해서 볼 수 있었습니다.
 객체의 역할, material depth 설정, renderOrder를 함께 봐야 원인을 좁힐 수 있었습니다.
-
-## 정리
-
-가려짐 문제는 `renderOrder` 하나만 올려서는 해결되지 않았습니다.
-먼저 객체가 실제 3D 모델인지, 보조 정보인지, 편집 UI인지 나누고, 그 다음 depthTest, depthWrite, renderOrder를 역할에 맞게 조합했습니다.
-
-이번 구현에서 정리한 기준은 다음과 같습니다.
-
-- solid, edge, hidden-edge, axis, label, handle처럼 역할을 먼저 나눈다.
-- 실제 면과 3D 물체는 depthTest와 depthWrite를 사용하는 기본 depth 처리를 유지한다.
-- 투명 material이라고 해서 가려지지 않는 것은 아니므로 depth 설정을 따로 본다.
-- edge와 보조선은 depthWrite를 껐다.
-- label은 정보 읽힘이 중요하면 depth보다 가독성을 우선한다.
-- handle은 모델이 아니라 편집 UI로 보고 높은 우선순위를 준다.
-- renderOrder는 임시 숫자가 아니라 역할별 상수로 관리해 의도를 남긴다.
-- 모든 객체를 항상 위에 띄우는 방식은 피한다.

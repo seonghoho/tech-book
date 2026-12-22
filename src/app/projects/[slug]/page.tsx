@@ -5,6 +5,7 @@ import AppDetailView from "@/components/projects/AppDetailView";
 import { aboutProjects, getAboutProjectBySlug, getAdjacentProjects } from "@/lib/aboutData";
 import { getPersonalAppBySlug, personalApps } from "@/lib/appsData";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { isIndexableProjectSlug } from "@/lib/contentVisibility";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const project = getAboutProjectBySlug(slug);
   const app = getPersonalAppBySlug(slug);
+  const robots = isIndexableProjectSlug(slug) ? undefined : { index: false, follow: true };
 
   if (app) {
     return buildPageMetadata({
@@ -25,6 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: app.summary,
       path: `/projects/${app.slug}`,
       images: [{ url: absoluteUrl(app.thumbnail.src) }],
+      robots,
     });
   }
 
@@ -43,6 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     path: `/projects/${project.slug}`,
     images:
       project.preview.kind === "image" ? [{ url: absoluteUrl(project.preview.src) }] : undefined,
+    robots,
   });
 }
 
@@ -64,7 +68,7 @@ export default async function ProjectPage({ params }: PageProps) {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd({
     items: [
       { name: "홈", item: "/" },
-      { name: "Projects", item: "/projects" },
+      { name: "프로젝트", item: "/projects" },
       { name: title, item: `/projects/${slug}` },
     ],
   });

@@ -1,7 +1,8 @@
 export const SITE_CONFIG = {
   name: "seonghoho",
   title: "seonghoho - 프론트엔드 개발 기록",
-  description: "SVG, Three.js, 프론트엔드 인터랙션 작업을 기록하는 블로그와 포트폴리오입니다.",
+  description:
+    "웹 서비스와 SVG·Three.js 에디터를 만들며 겪은 문제와 해결 과정을 기록하는 프론트엔드 기술 블로그입니다.",
   url: "https://seonghoho.com",
   author: {
     name: "최성호",

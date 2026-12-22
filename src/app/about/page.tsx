@@ -3,7 +3,7 @@ import { buildPageMetadata, buildProfilePageJsonLd } from "@/lib/seo";
 import AboutPage from "@/components/about/AboutPage";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About",
+  title: "소개",
   description:
     "SVG 기반 에디터와 Three.js 시각화 경험을 가진 프론트엔드 엔지니어 최성호의 소개와 프로젝트 모음.",
   path: "/about",

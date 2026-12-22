@@ -1,6 +1,7 @@
 ---
 title: "SVG 에디터 인터랙션이 꼬일 때 디버깅한 순서"
 date: "2026-07-01"
+updated: "2026-12-22"
 description: "SVG 에디터에서 drag, resize, keyboard 입력이 서로 간섭할 때 포인터 좌표, active tool, capture, 히스토리 기록 순서로 문제를 좁힌 경험입니다."
 image: "/images/projects/mathcanvas/cover-og.png"
 tags: ["SVG", "PointerEvent", "KeyboardEvent", "Debugging"]
@@ -155,6 +156,13 @@ function startShapeDrag(shapeId: string, point: Point) {
 drag session을 먼저 만들면 이전 선택 목록을 기준으로 이동이 시작됩니다.
 그 뒤 선택 상태가 바뀌면 화면에서는 새 도형이 선택된 것처럼 보이지만 실제 이동 대상은 이전 도형이 됩니다.
 
+```demo
+drag-target-order
+```
+
+"드래그 세션 먼저"에서 B를 끌면 선택 테두리는 B로 옮겨 가는데 실제로는 A가 움직입니다.
+한 번 놓고 다시 B를 끌면 정상이라, 재현 순서를 모르면 가끔 생기는 버그처럼 보입니다.
+
 이런 종류의 버그는 화면만 보면 헷갈립니다.
 그래서 drag 시작 시점에는 반드시 snapshot을 남겼습니다.
 
@@ -219,16 +227,5 @@ function debugInteraction(label: string, payload: Record<string, unknown>) {
 ```
 
 이렇게 해두면 문제가 생겼을 때 “좌표 문제인지, tool 문제인지, 선택 순서 문제인지”를 한 화면에서 비교할 수 있습니다.
-
-## 정리
-
-이번 구현에서 사용한 디버깅 기준은 다음과 같습니다.
-
-- 좌표 변환이 맞는지 먼저 확인한다.
-- `pointerdown`부터 `pointerup`까지 같은 흐름으로 들어오는지 본다.
-- 현재 active tool과 실행된 핸들러가 일치하는지 확인한다.
-- 선택 상태를 갱신한 뒤 drag session을 만든다.
-- 히스토리는 사용자 작업 단위로 한 번만 기록한다.
-- 로그는 매번 같은 구조로 남긴다.
 
 이 순서는 [MathCanvas 프로젝트](/projects/mathcanvas)에서 교구 조작 버그를 고치면서 정했습니다.

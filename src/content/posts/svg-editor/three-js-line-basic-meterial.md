@@ -1,7 +1,7 @@
 ---
 title: "Three.js 겨냥도 구현하기"
 date: "2025-07-24"
-updated: "2026-05-27"
+updated: "2026-12-22"
 description: "Three.js에서 직육면체의 겉 실선과 내부 점선을 분리해 겨냥도처럼 보이게 만든 렌더링 트러블슈팅입니다."
 image: "/images/posts/svg-editor/three-js-line-basic-meterial/cover-og.png"
 tags: ["Three.js", "WebGL", "Line", "Rendering"]
@@ -161,17 +161,18 @@ return group;
 
 ### ④ renderOrder는 완벽하지 않음
 
-- **renderOrder**는 ‘동일한 깊이’일 때만 강제 렌더 순서에 개입
-- 겹치는 선이 정확히 같은 z 위치면, GPU가 무작위로 처리할 수 있음
+- **renderOrder**는 깊이와 상관없이 그리는 순서를 정한다. 가려지는지는 그다음 깊이 검사가 정한다
+- 불투명 객체를 모두 그린 뒤 투명 객체를 그린다. `renderOrder`는 이 두 묶음 안에서만 순서를 바꾼다
+- 겹치는 선이 정확히 같은 좌표라면 나중에 그린 선이 보인다(`depthFunc` 기본값이 LessEqual)
 
 ## 5. 결과
 
 ![Three.js 겨냥도 구현 결과](/images/posts/svg-editor/three-js-line-basic-meterial/body-02.png)
 
-- 겉 실선은 **정확히 박스 외곽**만 표시된다.
-- **투명한 박스 안**을 볼 때, 내부에 있는 부분은 **점선만 남아 겨냥도처럼 보인다**.
-- 점선이 실선과 겹쳐서 보이는 현상이 사라지고,
-  카메라 시점이 바뀌거나 움직여도 겨냥도 효과가 계속 유지된다.
+- 겉 실선은 **박스 외곽**에 진하게 표시된다.
+- **투명한 박스 안**을 볼 때, 내부에 있는 모서리에 **점선이 보인다**.
+- 카메라 시점이 바뀌어도 점선이 사라지지 않는다.
+- 다만 뒤쪽 모서리에 실선이 옅게 비친다. 원인과 고친 방법은 7절에 적었다.
 
 ### 최종 구현 예시
 
@@ -212,11 +213,71 @@ scene.add(group);
 면이 너무 진하면 내부 점선이 잘 보이지 않고, 너무 연하면 박스의 부피감이 사라집니다.
 이 문제는 이후 [Three.js 3D 수학교구의 가림 문제를 depthTest, depthWrite, renderOrder로 정리한 기준](/posts/svg-editor/three-js-rendering-priority-debugging)에서도 같은 기준으로 이어졌습니다.
 
-## 7. 마치며
+## 7. 뒤쪽 모서리를 완전히 나누는 방법
 
-- 겨냥도 스타일(겉 실선/속 점선)에서 **실선과 점선은 depthTest, depthWrite, renderOrder를 다르게 설정해 분리했다**.
-- 완전히 분리되지는 않지만 수업 화면에서 쓰기에는 충분했다.
-- 브라우저/WebGL 제한으로 선 두께(linewidth)는 대부분 1px로 고정되니, 시각적 구분은 색·투명도·dashSize로 조정하는 것이 현실적이다.
+위 구현은 수업 화면에서 쓰기에는 충분했지만 앞뒤가 완전히 나뉘지는 않았습니다.
+2026년 12월에 three r179로 같은 장면을 다시 만들어 보고 이유를 찾았습니다.
+
+실선은 불투명 재질이라 반투명 면보다 먼저 그려집니다.
+이때는 깊이 버퍼에 면이 없어서 뒤쪽 모서리도 실선으로 그려지고, 그 위에 면이 반투명하게 덮입니다.
+점선은 깊이를 무시하니 앞쪽 모서리에도 겹칩니다. 색이 같아서 눈에 덜 띄었을 뿐입니다.
+
+나누려면 면의 깊이를 먼저 기록해야 합니다. 색은 그리지 않고 깊이만 남기는 상자를 하나 더 둡니다.
+
+```js
+// 1) 깊이만 기록하는 상자. 모서리와 겹쳐 깜빡이지 않게 살짝 뒤로 민다
+const depthOnly = new THREE.Mesh(
+  boxGeometry,
+  new THREE.MeshBasicMaterial({
+    colorWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  })
+);
+depthOnly.renderOrder = 0;
+
+// 2) 실선은 면보다 앞에 있을 때만 (기본값 LessEqualDepth)
+const solid = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color }));
+solid.renderOrder = 1;
+
+// 3) 반투명 면. 깊이는 이미 기록했으니 다시 쓰지 않는다
+const face = new THREE.Mesh(
+  boxGeometry,
+  new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, depthWrite: false })
+);
+face.renderOrder = 2;
+
+// 4) 점선은 면보다 뒤에 있을 때만
+const dashed = new THREE.LineSegments(
+  edges,
+  new THREE.LineDashedMaterial({
+    color,
+    dashSize: 0.14,
+    gapSize: 0.1,
+    transparent: true,
+    depthWrite: false,
+    depthFunc: THREE.GreaterDepth,
+  })
+);
+dashed.computeLineDistances();
+dashed.renderOrder = 3;
+```
+
+`depthFunc: THREE.GreaterDepth`는 이미 기록된 깊이보다 멀리 있는 픽셀만 그립니다.
+실선과 점선이 같은 모서리를 써도 한 픽셀에는 둘 중 하나만 남습니다.
+
+```demo
+hidden-edges
+```
+
+데모에서는 구분하기 쉽게 점선만 붉은색으로 칠했습니다.
+상자를 돌리면서 뒤쪽 모서리에 검은 선이 남는지 비교해 보면 세 방식의 차이가 보입니다.
+
+도형이 여러 개면 앞 도형의 깊이 때문에 뒤 도형의 앞쪽 모서리도 점선으로 바뀝니다.
+다른 도형에 가려진 모서리까지 점선으로 볼지, 도형마다 깊이를 따로 볼지는 교구의 성격에 맞춰 정해야 합니다.
+
+`linewidth`는 대부분의 브라우저에서 1px로 고정됩니다. 선 굵기로는 앞뒤를 구분할 수 없어서 색, 투명도, `dashSize`를 조정했습니다.
 
 ---
 

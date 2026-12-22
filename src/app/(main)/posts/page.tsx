@@ -24,7 +24,8 @@ interface PageProps {
   searchParams?: Promise<PostsArchiveSearchParams>;
 }
 
-const POSTS_DESCRIPTION = "프론트엔드, SVG 에디터, Three.js, BFF, AI 워크플로우 글 목록입니다.";
+const POSTS_DESCRIPTION =
+  "SVG·Three.js 에디터, 프론트엔드 문제 해결, 웹 성능, 테스트, 인증을 다룬 글 목록입니다.";
 
 // 얇은 목록 페이지가 검색 평가의 중심이 되지 않도록 /posts 첫 페이지만 색인한다(docs/seo-publishing.md).
 // 2페이지 이후와 검색어·카테고리·태그 필터 결과는 noindex, follow로 두어 글 링크만 따라가게 한다.
@@ -131,7 +132,11 @@ export default async function PostsPage({ searchParams }: PageProps) {
           activeValue={selectedCategory}
           tabs={sortedTabs.map((tab) => ({
             ...tab,
-            href: buildHref({ category: tab.value, page: "1" }),
+            // 검색어·태그가 없으면 색인되는 카테고리 페이지로 보내고, 있으면 조건을 유지한 채 좁힌다.
+            href:
+              query || selectedTag || !tab.value
+                ? buildHref({ category: tab.value, page: "1" })
+                : `/categories/${tab.value}`,
           }))}
         />
 
@@ -150,7 +155,11 @@ export default async function PostsPage({ searchParams }: PageProps) {
               <PostListItem
                 key={post.slug}
                 post={post}
-                getCategoryHref={(category) => buildHref({ category, page: "1" })}
+                getCategoryHref={
+                  query || selectedTag
+                    ? (category) => buildHref({ category, page: "1" })
+                    : undefined
+                }
               />
             ))
           ) : (

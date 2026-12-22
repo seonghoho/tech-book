@@ -1,5 +1,6 @@
 import { aboutProjects } from "@/lib/aboutData";
 import LandingHero from "@/components/landing/LandingHero";
+import LandingDemoPostsSection from "@/components/landing/LandingDemoPostsSection";
 import LandingLatestPostsSection from "@/components/landing/LandingLatestPostsSection";
 import LandingProjectsSection from "@/components/landing/LandingProjectsSection";
 import LandingTopicsSection from "@/components/landing/LandingTopicsSection";
@@ -18,6 +19,7 @@ export default function LandingPage({ posts }: Props) {
       <div className="flex w-full flex-col gap-14 pb-6 sm:gap-16">
         <LandingHero posts={posts} />
         <LandingLatestPostsSection posts={posts.slice(0, 5)} />
+        <LandingDemoPostsSection posts={posts} />
         <LandingTopicsSection posts={posts} />
         <LandingProjectsSection projects={selectedProjects} />
       </div>
