@@ -6,6 +6,8 @@ import { aboutProjects, getAboutProjectBySlug, getAdjacentProjects } from "@/lib
 import { getPersonalAppBySlug, personalApps } from "@/lib/appsData";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { isIndexableProjectSlug } from "@/lib/contentVisibility";
+import { getPostsByCategory } from "@/lib/getPostsByCategory";
+import { filterPostsForProject } from "@/lib/projectPosts";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -65,6 +67,10 @@ export default async function ProjectPage({ params }: PageProps) {
     notFound();
   }
 
+  const posts = filterPostsForProject(slug, Object.values(getPostsByCategory("posts")).flat()).sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
+
   const breadcrumbJsonLd = buildBreadcrumbJsonLd({
     items: [
       { name: "홈", item: "/" },
@@ -82,9 +88,9 @@ export default async function ProjectPage({ params }: PageProps) {
         }}
       />
       {app ? (
-        <AppDetailView app={app} />
+        <AppDetailView app={app} posts={posts} />
       ) : project ? (
-        <ProjectDetailView project={project} {...getAdjacentProjectProps(slug)} />
+        <ProjectDetailView project={project} posts={posts} {...getAdjacentProjectProps(slug)} />
       ) : null}
     </div>
   );

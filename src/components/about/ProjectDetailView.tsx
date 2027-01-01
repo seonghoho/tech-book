@@ -3,13 +3,16 @@ import Link from "next/link";
 import type { AboutProject, ProjectPreview } from "@/lib/aboutData";
 import { formatPeriod } from "@/lib/formatPeriod";
 import { splitHighlightText } from "@/lib/projectHighlights";
+import ProjectPostList from "@/components/projects/ProjectPostList";
 import ProjectPoster from "@/components/projects/ProjectPoster";
 import { formatProjectStatus } from "@/lib/projectStatus";
+import type { PostMeta } from "@/types/post";
 
 type ProjectDetailViewProps = {
   project: AboutProject;
   previousProject: AboutProject | null;
   nextProject: AboutProject | null;
+  posts: PostMeta[];
 };
 
 function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -105,6 +108,7 @@ export default function ProjectDetailView({
   project,
   previousProject,
   nextProject,
+  posts,
 }: ProjectDetailViewProps) {
   const [primaryLink, ...otherLinks] = project.links;
 
@@ -266,6 +270,12 @@ export default function ProjectDetailView({
                     </li>
                   ))}
                 </ul>
+              </DetailSection>
+            ) : null}
+
+            {posts.length ? (
+              <DetailSection title="관련 글">
+                <ProjectPostList posts={posts} />
               </DetailSection>
             ) : null}
 

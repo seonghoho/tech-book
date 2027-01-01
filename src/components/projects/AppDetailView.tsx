@@ -1,13 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { PersonalApp } from "@/lib/appsData";
+import type { PostMeta } from "@/types/post";
 import ProjectKindBadge from "./ProjectKindBadge";
+import ProjectPostList from "./ProjectPostList";
 
 type AppDetailViewProps = {
   app: PersonalApp;
+  posts: PostMeta[];
 };
 
-export default function AppDetailView({ app }: AppDetailViewProps) {
+export default function AppDetailView({ app, posts }: AppDetailViewProps) {
   const { detail } = app;
   const portraitShots = detail.gallery.filter((shot) => shot.orientation === "portrait");
   const landscapeShots = detail.gallery.filter((shot) => shot.orientation === "landscape");
@@ -85,6 +88,13 @@ export default function AppDetailView({ app }: AppDetailViewProps) {
           </section>
         ))}
       </div>
+
+      {posts.length > 0 ? (
+        <section className="max-w-[72ch] space-y-4">
+          <h2 className="section-title">관련 글</h2>
+          <ProjectPostList posts={posts} />
+        </section>
+      ) : null}
 
       {detail.gallery.length > 0 ? (
         <section className="space-y-5">

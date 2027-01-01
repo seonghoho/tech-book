@@ -17,6 +17,9 @@ import {
   getPostRobots,
   isIndexablePostSlug,
 } from "@/lib/contentVisibility";
+import { getAboutProjectBySlug } from "@/lib/aboutData";
+import { getPersonalAppBySlug } from "@/lib/appsData";
+import { getProjectSlugForPost } from "@/lib/projectPosts";
 import nextDynamic from "next/dynamic";
 import { categoryMap } from "@/lib/categoryMap";
 import { notFound } from "next/navigation";
@@ -119,16 +122,19 @@ export default async function PostPage({ params }: PageProps) {
     (candidate, index, candidates) =>
       candidates.findIndex((entry) => entry.slug === candidate.slug) === index,
   );
-  const projectLinks =
-    category === "svg-editor"
-      ? [
-          {
-            title: "MathCanvas 프로젝트 살펴보기",
-            url: "/projects/mathcanvas",
-            categoryLabel: "프로젝트",
-          },
-        ]
-      : [];
+  const projectSlug = getProjectSlugForPost(slugString);
+  const project = projectSlug
+    ? (getAboutProjectBySlug(projectSlug) ?? getPersonalAppBySlug(projectSlug))
+    : undefined;
+  const projectLinks = project
+    ? [
+        {
+          title: `${project.title} 프로젝트 살펴보기`,
+          url: `/projects/${project.slug}`,
+          categoryLabel: "프로젝트",
+        },
+      ]
+    : [];
   const relatedLinks = [
     ...relatedCandidates.slice(0, 4 - projectLinks.length).map((p) => ({
       title: p.title,
